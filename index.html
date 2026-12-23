@@ -139,8 +139,8 @@ function cashout(index){
  if(!bets.some(b=>b&&b.active)){el('hint').textContent='Both bets are cashed out. The plane will keep flying; the next round starts automatically after the crash.';}
  render();
 }
-el('cash1').addEventListener('click',()=>{if(phase==='playing'&&bets[0]&&bets[0].active)cashout(0);else if(phase!=='countdown')start(0);});
-el('cash2').addEventListener('click',()=>{if(phase==='playing'&&bets[1]&&bets[1].active)cashout(1);else if(phase!=='countdown')start(1);});
+el('cash1').addEventListener('click',()=>{if(phase==='playing'&&bets[0]&&bets[0].active)cashout(0);else start(0);});
+el('cash2').addEventListener('click',()=>{if(phase==='playing'&&bets[1]&&bets[1].active)cashout(1);else start(1);});
 document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{if(phase==='playing'||phase==='countdown')return;const input=el('stake'+button.dataset.slot);input.value=(Number(input.value)||0)+Number(button.dataset.add);}));
 render();
 })();
