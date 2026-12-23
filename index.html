@@ -76,7 +76,7 @@ function finishCrash(){
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
  el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';
- el('action').textContent='START NEW FLIGHT';el('action').className='action';
+ el('action').textContent='START NEW FLIGHT';el('action').className='action';el('action').disabled=false;
  el('hint').textContent='You can cash out each bet separately before the crash.';
  addHistory(crash,false);render();
 }
