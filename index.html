@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>SkyRun — Free Play</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131c31;--line:#263653;--muted:#9aa9c4;--green:#40e29b;--red:#ff6178;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3154 0,transparent 55%),var(--bg);color:#f5f8ff;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:900;font-size:24px;letter-spacing:.3px}.brand span{color:var(--green)}.pill{border:1px solid var(--line);background:#111a2c;border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:16px}.panel{background:linear-gradient(160deg,#17233a,#10182a);border:1px solid var(--line);border-radius:18px;overflow:hidden}.arena{position:relative;min-height:390px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 90%,#18395a 0,transparent 48%),linear-gradient(180deg,#111b30,#0b1425)}
+.arena:before{content:"";position:absolute;inset:0;opacity:.17;background-image:linear-gradient(#5d789c 1px,transparent 1px),linear-gradient(90deg,#5d789c 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000)}
+.status{position:absolute;top:16px;left:18px;color:var(--muted);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}.mult{position:relative;font-size:clamp(48px,10vw,84px);font-weight:900;letter-spacing:-3px;text-shadow:0 0 30px #40e29b33}.mult.live{color:var(--green)}.mult.dead{color:var(--red)}.sub{position:relative;color:var(--muted);font-size:14px}.plane{position:relative;font-size:48px;margin-top:24px;transition:transform .1s linear;filter:drop-shadow(0 8px 15px #40e29b55)}.trail{height:3px;width:65%;margin-top:8px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.6}
+.controls{padding:18px}.field-label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.stake-row{display:flex;gap:8px;align-items:center}.stake-row input{min-width:0;flex:1}.input{width:100%;border:1px solid var(--line);border-radius:10px;background:#0c1424;color:white;padding:12px;font:inherit;outline:none}.input:focus{border-color:var(--green)}button{border:0;border-radius:11px;padding:12px 16px;font:700 15px inherit;cursor:pointer;transition:filter .15s,transform .15s}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}.small{padding:10px 12px;background:#22324d;color:#dce7f7}.primary{width:100%;margin-top:14px;background:var(--green);color:#062318;font-size:16px}.cash{background:var(--gold);color:#2c1b00}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#0d1627;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px}.history{margin-top:16px;padding:16px}.history h2{font-size:15px;margin:0 0 12px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border-radius:8px;background:#26334a;padding:5px 9px;font-size:12px;color:#c9d7ea}.chip.low{color:#ff9aa9;background:#402331}.chip.high{color:#7af0bd;background:#15382e}.side{padding:18px}.side h2{font-size:15px;margin:0 0 12px}.rules{padding-left:18px;color:var(--muted);font-size:13px}.rules li{margin:8px 0}.notice{margin-top:14px;padding:12px;border-radius:11px;background:#18253a;color:#b8c8df;font-size:12px;border:1px solid var(--line)}.footer{text-align:center;color:#71819e;font-size:12px;margin-top:18px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.arena{min-height:320px}.top{align-items:flex-start}.pill{max-width:55%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">✈ Sky<span>Run</span></div><div class="pill">FREE PLAY · DEMO CREDITS ONLY</div></header>
+<main class="layout">
+<section>
+<div class="panel arena" aria-live="polite">
+<div class="status" id="status">Ready for takeoff</div>
+<div class="mult" id="multiplier">1.00×</div>
+<div class="sub" id="message">Start a round and cash out before the plane disappears.</div>
+<div class="plane" id="plane">✈️</div><div class="trail"></div>
+</div>
+<div class="panel controls">
+<label class="field-label" for="stake">DEMO CREDIT STAKE</label>
+<div class="stake-row"><input class="input" id="stake" type="number" min="1" max="100000" step="1" value="10"><button class="small" data-add="10">+10</button><button class="small" data-add="50">+50</button></div>
+<button class="primary" id="action">START ROUND</button>
+<p class="hint" id="hint">Choose a demo stake. No deposits or real-money prizes.</p>
+<div class="stats"><div class="stat"><small>DEMO BALANCE</small><strong id="balance">1,000.00</strong></div><div class="stat"><small>LAST RESULT</small><strong id="last">—</strong></div></div>
+</div>
+<div class="panel history"><h2>RECENT FLIGHTS</h2><div class="chips" id="history"><span class="chip">No rounds yet</span></div></div>
+</section>
+<aside class="panel side">
+<h2>How to play</h2>
+<ol class="rules"><li>Choose how many demo credits to stake.</li><li>Tap <b>Start Round</b>. The multiplier begins rising.</li><li>Tap <b>Cash Out</b> before the flight crashes.</li><li>Your demo return is stake × cash-out multiplier.</li></ol>
+<div class="notice"><b>Fair-play prototype</b><br>This is a casual simulation. Round outcomes are generated in your browser and are not certified or suitable for wagering. Demo credits have no cash value.</div>
+</aside>
+</main>
+<div class="footer">SkyRun · A free-play game prototype · No real-money betting</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let balance=1000,phase='ready',mult=1,crash=0,stake=10,timer=null,started=0,history=[];
+const fmt=n=>Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function show(){ $('balance').textContent=fmt(balance);$('multiplier').textContent=mult.toFixed(2)+'×';$('multiplier').className='mult '+(phase==='playing'?'live':phase==='crashed'?'dead':'');$('status').textContent=phase==='playing'?'Plane in flight':phase==='crashed'?'Flight ended':phase==='cashed'?'Cashed out':'Ready for takeoff';}
+function record(value,won){history.unshift({value,won});history=history.slice(0,8);$('history').innerHTML=history.map(x=>'<span class="chip '+(x.won?'high':'low')+'">'+x.value.toFixed(2)+'×</span>').join('');}
+function finishCrash(){clearInterval(timer);timer=null;phase='crashed';mult=crash;$('message').textContent='The plane crashed. Try another demo round.';$('last').textContent=crash.toFixed(2)+'×';$('action').textContent='START NEW ROUND';$('action').className='primary';$('hint').textContent='Your demo stake was used for this round.';record(crash,false);show();}
+function tick(){const elapsed=(Date.now()-started)/1000;mult=Math.max(1,Math.exp(elapsed*.19));if(mult>=crash){finishCrash();return;}const progress=Math.min(1,(mult-1)/(crash-1));$('plane').style.transform='translate('+(progress*110-55)+'px,'+(-progress*85)+'px) rotate(-12deg)';show();}
+function start(){stake=Math.floor(Number($('stake').value));if(!Number.isFinite(stake)||stake<1||stake>balance){$('hint').textContent='Enter a stake from 1 up to your available demo balance.';return;}balance-=stake;phase='playing';mult=1;crash=Math.max(1.01,Math.min(30,Math.pow(Math.random(),2.15)*9+1));started=Date.now();$('message').textContent='Cash out whenever you are ready.';$('action').textContent='CASH OUT';$('action').className='primary cash';$('hint').textContent='The multiplier is rising — cash out before the crash.';$('last').textContent='—';$('plane').style.transform='none';show();timer=setInterval(tick,60);}
+function cashout(){if(phase!=='playing')return;clearInterval(timer);timer=null;phase='cashed';const payout=stake*mult;balance+=payout;$('message').textContent='You cashed out at '+mult.toFixed(2)+'×. Nice flight!';$('last').textContent='+'+fmt(payout-stake);$('action').textContent='START NEW ROUND';$('action').className='primary';$('hint').textContent='Demo return: '+fmt(payout)+' credits.';record(mult,true);show();}
+$('action').addEventListener('click',()=>phase==='playing'?cashout():start());
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{$('stake').value=Math.min(balance,Math.max(1,Number($('stake').value)||0)+Number(b.dataset.add));}));
+$('stake').addEventListener('input',()=>{if(phase!=='playing')$('hint').textContent='Choose a demo stake and start a round.';});
+show();
+})();
+</script>
+</body>
+</html>
