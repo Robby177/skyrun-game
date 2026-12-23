@@ -32,12 +32,11 @@ button,input{font:inherit}.shell{width:min(1120px,100%);margin:auto;padding:22px
 <div class="stat"><span>BET 2 STAKE</span><input class="stake-input" id="stake2" type="number" inputmode="numeric" min="1" step="1" value="10" style="width:100%;margin-top:7px"></div>
 </div>
 <div class="stake-line" style="margin-top:10px"><button class="quick" type="button" data-add="10" data-slot="1">Bet 1 +10</button><button class="quick" type="button" data-add="10" data-slot="2">Bet 2 +10</button><button class="quick" type="button" data-add="50" data-slot="1">Bet 1 +50</button><button class="quick" type="button" data-add="50" data-slot="2">Bet 2 +50</button></div>
-<button class="action" id="action" type="button">START FLIGHT WITH SELECTED BETS</button>
-<p class="hint" id="hint">Enter one or two stakes, then start the flight. Each bet can be cashed out separately.</p>
+<p class="hint" id="hint">Press START BET 1 or START BET 2 to launch a round. You can add the other bet while the same flight is running.</p>
 <div class="stats"><div class="stat"><span>DEMO BALANCE</span><strong id="balance">1,000.00</strong></div><div class="stat"><span>LAST RESULT</span><strong id="last">—</strong></div></div>
 <div class="stats" style="margin-top:10px">
-<div class="stat"><span>BET 1</span><strong id="bet1Status">Not placed</strong><button class="action" id="cash1" type="button" disabled style="margin-top:9px;padding:10px">CASH OUT BET 1</button></div>
-<div class="stat"><span>BET 2</span><strong id="bet2Status">Not placed</strong><button class="action" id="cash2" type="button" disabled style="margin-top:9px;padding:10px">CASH OUT BET 2</button></div>
+<div class="stat"><span>BET 1</span><strong id="bet1Status">Not placed</strong><button class="action" id="cash1" type="button" style="margin-top:9px;padding:10px">START BET 1</button></div>
+<div class="stat"><span>BET 2</span><strong id="bet2Status">Not placed</strong><button class="action" id="cash2" type="button" style="margin-top:9px;padding:10px">START BET 2</button></div>
 </div>
 </div>
 <div class="card history"><div class="history-head"><h2>RECENT FLIGHTS</h2><span>Last 8 rounds</span></div><div class="chips" id="history"><span class="chip">Your flight history will appear here</span></div></div>
@@ -65,9 +64,9 @@ function render(){
  el('status').className='live-label '+(phase==='playing'?'active':'');
  bets.forEach((bet,i)=>{
   el('bet'+(i+1)+'Status').textContent=!bet?'Not placed':bet.active?'Active · '+fmt(bet.stake):'Cashed · '+bet.mult.toFixed(2)+'×';
-  el('cash'+(i+1)).disabled=!(phase==='playing'&&bet&&bet.active);
+  el('cash'+(i+1)).disabled=phase==='playing'&&!!bet&&bet.active===false;
   el('cash'+(i+1)).className='action cash';
-  el('cash'+(i+1)).textContent=bet&&bet.active?'CASH OUT · '+(i+1):'BET '+(i+1)+' CLOSED';
+  el('cash'+(i+1)).textContent=bet&&bet.active?'CASH OUT BET '+(i+1):phase==='playing'?'ADD BET '+(i+1):'START BET '+(i+1);
  });
 }
 function addHistory(value,won){history.unshift({value,won});history=history.slice(0,8);el('history').replaceChildren();history.forEach(item=>{const chip=document.createElement('span');chip.className='chip '+(item.won?'high':'low');chip.textContent=item.value.toFixed(2)+'×';el('history').appendChild(chip);});}
@@ -76,8 +75,7 @@ function finishCrash(){
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
  el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;el('plane').style.transform='translate(340px,-125px) rotate(-12deg)';
- el('action').textContent='START NEW FLIGHT';el('action').className='action';el('action').disabled=false;
- el('hint').textContent='You can cash out each bet separately before the crash.';
+ el('hint').textContent='Flight ended. Press either bet button to start a new round.';
  addHistory(crash,false);render();
 }
 function tick(){
@@ -87,19 +85,23 @@ function tick(){
  el('graphTrail').style.strokeDashoffset=700*(1-progress);
  el('plane').style.transform='translate('+(progress*340)+'px,'+(-progress*125)+'px) rotate(-12deg)';render();
 }
-function start(){
- if(phase==='playing')return;
- const stakes=[Number(el('stake1').value),Number(el('stake2').value)];
- const valid=stakes.map(v=>Number.isSafeInteger(v)&&v>0);
- if(!valid[0]&&!valid[1]){el('hint').textContent='Enter a valid stake in at least one bet slot.';return;}
- const total=stakes.reduce((sum,v,i)=>sum+(valid[i]?v:0),0);
- if(total>balance){el('hint').textContent='Your combined stakes are higher than your available demo balance.';return;}
- bets[0]=valid[0]?{stake:stakes[0],active:true,mult:0}:null;
- bets[1]=valid[1]?{stake:stakes[1],active:true,mult:0}:null;
- balance-=total;phase='playing';mult=1;crash=Math.max(1.01,Math.min(30,Math.pow(Math.random(),2.15)*9+1));started=performance.now();
- el('message').textContent='Multiplier rising — cash out either bet independently.';
- el('action').textContent='FLIGHT IN PROGRESS';el('action').className='action';el('action').disabled=true;
- el('hint').textContent='Each active bet has its own cash-out button. The flight ends at the shared crash point.';
+function start(index){
+ const slot=index;
+ if(phase==='playing'){
+  if(bets[slot])return;
+  const stake=Number(el('stake'+(slot+1)).value);
+  if(!Number.isSafeInteger(stake)||stake<1){el('hint').textContent='Enter a valid whole-number stake for Bet '+(slot+1)+'.';return;}
+  if(stake>balance){el('hint').textContent='Not enough demo credits for Bet '+(slot+1)+'.';return;}
+  balance-=stake;bets[slot]={stake,active:true,mult:0};
+  el('hint').textContent='Bet '+(slot+1)+' added to the current flight.';render();return;
+ }
+ const stake=Number(el('stake'+(slot+1)).value);
+ if(!Number.isSafeInteger(stake)||stake<1){el('hint').textContent='Enter a valid whole-number stake for Bet '+(slot+1)+'.';return;}
+ if(stake>balance){el('hint').textContent='Not enough demo credits for Bet '+(slot+1)+'.';return;}
+ bets[0]=null;bets[1]=null;bets[slot]={stake,active:true,mult:0};
+ balance-=stake;phase='playing';mult=1;crash=Math.max(1.01,Math.min(30,Math.pow(Math.random(),2.15)*9+1));started=performance.now();
+ el('message').textContent='Multiplier rising — cash out your bet or add the other bet.';
+ el('hint').textContent='You can add the other bet during this flight, or cash out either bet separately.';
  el('last').textContent='—';el('plane').style.transform='none';el('graphTrail').style.strokeDashoffset=700;render();timer=setInterval(tick,50);
 }
 function cashout(index){
@@ -108,11 +110,11 @@ function cashout(index){
  const bet=bets[index];bet.active=false;bet.mult=mult;const payout=bet.stake*mult;balance+=payout;
  el('message').textContent='Bet '+(index+1)+' cashed out at '+mult.toFixed(2)+'×. Other bet can keep running.';
  el('last').textContent='Bet '+(index+1)+' +'+fmt(payout-bet.stake);
- if(!bets.some(b=>b&&b.active)){clearInterval(timer);timer=null;phase='cashed';el('action').disabled=false;el('action').textContent='START NEW FLIGHT';el('hint').textContent='Both bets are closed. Your demo returns have been added.';addHistory(mult,true);}
+ if(!bets.some(b=>b&&b.active)){clearInterval(timer);timer=null;phase='cashed';el('hint').textContent='Round complete. Press either bet button to start a new round.';addHistory(mult,true);}
  render();
 }
-el('action').addEventListener('click',start);
-el('cash1').addEventListener('click',()=>cashout(0));el('cash2').addEventListener('click',()=>cashout(1));
+el('cash1').addEventListener('click',()=>{if(phase==='playing'&&bets[0]&&bets[0].active)cashout(0);else start(0);});
+el('cash2').addEventListener('click',()=>{if(phase==='playing'&&bets[1]&&bets[1].active)cashout(1);else start(1);});
 document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{if(phase==='playing')return;const input=el('stake'+button.dataset.slot);input.value=(Number(input.value)||0)+Number(button.dataset.add);}));
 render();
 })();
