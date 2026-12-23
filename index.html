@@ -53,7 +53,7 @@ button,input{font:inherit}.shell{width:min(1120px,100%);margin:auto;padding:22px
 <script>
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
-let balance=1000,phase='ready',mult=1,crash=0,timer=null,started=0,history=[];
+let balance=1000,phase='ready',mult=1,crash=0,timer=null,autoTimer=null,started=0,history=[];
 const bets=[null,null];
 const fmt=n=>Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 function render(){
@@ -75,8 +75,19 @@ function finishCrash(){
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
  el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;el('plane').style.transform='translate(340px,-125px) rotate(-12deg)';
- el('hint').textContent='Flight ended. Press either bet button to start a new round.';
+ el('hint').textContent='The next flight will start automatically. Choose Bet 1 or Bet 2 if you want to join.';
  addHistory(crash,false);render();
+ autoTimer=setTimeout(()=>{if(phase==='crashed')startUnbetFlight();},1800);
+}
+function startUnbetFlight(){
+ if(phase!=='crashed')return;
+ bets[0]=null;bets[1]=null;phase='playing';mult=1;
+ crash=Math.max(1.01,Math.min(30,Math.pow(Math.random(),2.15)*9+1));
+ started=performance.now();
+ el('message').textContent='New flight underway. Choose Bet 1 or Bet 2 if you want to join.';
+ el('hint').textContent='No bet is active. You decide whether to join this flight.';
+ el('plane').style.transform='none';el('graphTrail').style.strokeDashoffset=700;
+ render();timer=setInterval(tick,50);
 }
 function tick(){
  if(phase!=='playing')return;const elapsed=(performance.now()-started)/1000;const next=Math.exp(elapsed*.19);
@@ -87,6 +98,7 @@ function tick(){
 }
 function start(index){
  const slot=index;
+ if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
  if(phase==='playing'){
   if(bets[slot])return;
   const stake=Number(el('stake'+(slot+1)).value);
