@@ -98,7 +98,6 @@ function tick(){
 }
 function start(index){
  const slot=index;
- if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
  if(phase==='playing'){
   if(bets[slot])return;
   const stake=Number(el('stake'+(slot+1)).value);
@@ -110,6 +109,7 @@ function start(index){
  const stake=Number(el('stake'+(slot+1)).value);
  if(!Number.isSafeInteger(stake)||stake<1){el('hint').textContent='Enter a valid whole-number stake for Bet '+(slot+1)+'.';return;}
  if(stake>balance){el('hint').textContent='Not enough demo credits for Bet '+(slot+1)+'.';return;}
+ if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
  bets[0]=null;bets[1]=null;bets[slot]={stake,active:true,mult:0};
  balance-=stake;phase='playing';mult=1;crash=Math.max(1.01,Math.min(30,Math.pow(Math.random(),2.15)*9+1));started=performance.now();
  el('message').textContent='Multiplier rising — cash out your bet or add the other bet.';
