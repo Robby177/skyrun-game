@@ -74,9 +74,12 @@ function render(){
 function addHistory(value,won){history.unshift({value,won});history=history.slice(0,8);el('history').replaceChildren();history.forEach(item=>{const chip=document.createElement('span');chip.className='chip '+(item.won?'high':'low');chip.textContent=item.value.toFixed(2)+'×';el('history').appendChild(chip);});}
 function followPlaneWithGraph(point){
  const svg=el('flightGraph'),plane=el('plane');
+ // Measure the SVG in its untransformed position each frame to avoid cumulative drift.
+ svg.style.transform='none';
  const sr=svg.getBoundingClientRect(),pr=plane.getBoundingClientRect();
- const px=sr.left+point.x*(svg.clientWidth/600),py=sr.top+point.y*(svg.clientHeight/190);
- const dx=pr.left+pr.width/2-px,dy=pr.top+pr.height/2-py;
+ const svgPoint=svg.createSVGPoint();svgPoint.x=point.x;svgPoint.y=point.y;
+ const screenPoint=svgPoint.matrixTransform(svg.getScreenCTM());
+ const dx=pr.left+pr.width/2-screenPoint.x,dy=pr.top+pr.height/2-screenPoint.y;
  svg.style.transformOrigin='0 0';svg.style.transform='translate('+dx+'px,'+dy+'px)';
 }
 function finishCrash(){
