@@ -76,7 +76,7 @@ function finishCrash(){
  if(phase!=='playing')return;clearInterval(timer);timer=null;phase='crashed';mult=crash;
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
- el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='');el('crashHalo').style.opacity='.35';const arena=el('plane').parentElement;el('plane').style.transform='translate('+(arena.clientWidth+el('plane').offsetWidth+100)+'px,'+(-arena.clientHeight*.72-flightDrift.lift)+'px) rotate(-18deg)';el('flightGraph').style.transform='translate('+(-arena.clientWidth*.72)+','+(-flightDrift.lift*.42)+'px) scale(1.28)';
+ el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='');el('crashHalo').style.opacity='.35';const arena=el('plane').parentElement;const planeX=Math.max(0,(arena.clientWidth-el('plane').offsetWidth)/2);el('plane').style.transform='translate('+planeX+'px,'+(-24+Math.sin(performance.now()/320)*8)+'px) rotate(-5deg)';el('flightGraph').style.transform='translate('+(-arena.clientWidth*.18)+','+(-flightDrift.lift*.18)+'px) scale(1.08)';
  el('hint').textContent='The next flight will start automatically. Choose Bet 1 or Bet 2 if you want to join.';
  addHistory(crash,false);render();
  autoTimer=setTimeout(()=>{if(phase==='crashed')startUnbetFlight();},1800);
@@ -87,7 +87,7 @@ function launchFlight(){
  started=performance.now();flightDrift={lift:Math.random()*150+55,sway:Math.random()*90+25,frequency:Math.random()*2+1.5};
  el('message').textContent='Multiplier rising — cash out your bet or add the other bet.';
  el('hint').textContent='The plane is flying. Cash out any active bet before the crash.';
- el('plane').style.transform='none';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDashoffset=700;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='none');el('graphCursor').setAttribute('cx','8');el('graphCursor').setAttribute('cy','170');el('graphCursorHalo').setAttribute('cx','8');el('graphCursorHalo').setAttribute('cy','170');el('crashLabel').textContent='CRASH POINT';
+ const launchArena=el('plane').parentElement;el('plane').style.transform='translate('+Math.max(0,(launchArena.clientWidth-el('plane').offsetWidth)/2)+'px,0px)';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDashoffset=700;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='none');el('graphCursor').setAttribute('cx','8');el('graphCursor').setAttribute('cy','170');el('graphCursorHalo').setAttribute('cx','8');el('graphCursorHalo').setAttribute('cy','170');el('crashLabel').textContent='CRASH POINT';
  render();timer=setInterval(tick,50);
 }
 function startCountdown(){
@@ -114,7 +114,7 @@ function tick(){
  if(next>=crash){finishCrash();return;}mult=Math.max(1,next);
  const progress=Math.min(1,(mult-1)/(crash-1));
  const pathLength=el('graphTrail').getTotalLength();el('graphTrail').style.strokeDasharray=pathLength;el('graphTrail').style.strokeDashoffset=pathLength*(1-progress);const graphPoint=el('graphTrail').getPointAtLength(pathLength*progress);el('graphCursor').setAttribute('cx',graphPoint.x);el('graphCursor').setAttribute('cy',graphPoint.y);el('graphCursorHalo').setAttribute('cx',graphPoint.x);el('graphCursorHalo').setAttribute('cy',graphPoint.y);
- const arena=el('plane').parentElement;const x=progress*(arena.clientWidth+el('plane').offsetWidth+100);const y=-(progress*(arena.clientHeight*.48+flightDrift.lift))+Math.sin(progress*Math.PI*flightDrift.frequency)*flightDrift.sway;const tilt=-8-progress*18+Math.sin(progress*Math.PI*flightDrift.frequency)*5;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';const graph=el('flightGraph');graph.style.transform='translate('+(-progress*arena.clientWidth*.72)+'px,'+(-progress*flightDrift.lift*.42)+'px) scale('+(1+progress*.28)+')';graph.style.transformOrigin='left bottom';render();
+ const arena=el('plane').parentElement;const x=Math.max(0,(arena.clientWidth-el('plane').offsetWidth)/2);const bob=Math.sin(elapsed*3.1)*15+Math.sin(elapsed*1.35)*7;const y=-18-progress*24+bob;const tilt=-3+Math.sin(elapsed*3.1)*6;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';const graph=el('flightGraph');graph.style.transform='translate('+(-progress*arena.clientWidth*.72)+'px,'+(-progress*flightDrift.lift*.42)+'px) scale('+(1+progress*.28)+')';graph.style.transformOrigin='left bottom';render();
 }
 function start(index){
  const slot=index;
