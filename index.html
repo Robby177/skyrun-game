@@ -25,7 +25,7 @@ button,input{font:inherit}.shell{width:min(1120px,100%);margin:auto;padding:22px
 <div class="card arena" aria-live="polite">
 <div class="arena-top"><span class="live-label" id="status">Ready for takeoff</span><span>FLIGHT SIMULATOR</span></div>
 <div class="multiplier" id="multiplier">1.00×</div><div class="message" id="message">Start a round to begin your flight.</div>
-<svg class="flight-graph" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="trailGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#2acb94"/><stop offset="100%" stop-color="#a5ffdc"/></linearGradient></defs><path class="graph-grid" d="M0 30H600 M0 75H600 M0 120H600 M0 165H600 M100 0V190 M200 0V190 M300 0V190 M400 0V190 M500 0V190"/><path class="graph-glow" d="M8 170 C120 165 160 145 245 125 S390 65 590 8"/><path class="graph-line" id="graphTrail" pathLength="700" d="M8 170 C120 165 160 145 245 125 S390 65 590 8"/><circle class="graph-start" cx="8" cy="170" r="5"/></svg><div class="flight" id="plane" aria-hidden="true">✈️</div>
+<svg class="flight-graph" id="flightGraph" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="trailGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#2acb94"/><stop offset="100%" stop-color="#a5ffdc"/></linearGradient></defs><path class="graph-grid" d="M0 30H600 M0 75H600 M0 120H600 M0 165H600 M100 0V190 M200 0V190 M300 0V190 M400 0V190 M500 0V190"/><path class="graph-glow" d="M8 170 C120 165 160 145 245 125 S390 65 590 8"/><path class="graph-line" id="graphTrail" pathLength="700" d="M8 170 C120 165 160 145 245 125 S390 65 590 8"/><circle class="graph-start" cx="8" cy="170" r="5"/></svg><div class="flight" id="plane" aria-hidden="true">✈️</div>
 </div>
 <div class="card controls">
 <div class="controls-head"><h2 class="section-title">TWO BET SLOTS</h2><span class="demo-note">One shared flight · Demo credits</span></div>
@@ -76,7 +76,7 @@ function finishCrash(){
  if(phase!=='playing')return;clearInterval(timer);timer=null;phase='crashed';mult=crash;
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
- el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;const arena=el('plane').parentElement;el('plane').style.transform='translate('+(arena.clientWidth+el('plane').offsetWidth+100)+'px,'+(-arena.clientHeight*.72-flightDrift.lift)+'px) rotate(-18deg)';
+ el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;const arena=el('plane').parentElement;el('plane').style.transform='translate('+(arena.clientWidth+el('plane').offsetWidth+100)+'px,'+(-arena.clientHeight*.72-flightDrift.lift)+'px) rotate(-18deg)';el('flightGraph').style.transform='translate('+(-arena.clientWidth*.72)+','+(-flightDrift.lift*.42)+'px) scale(1.28)';
  el('hint').textContent='The next flight will start automatically. Choose Bet 1 or Bet 2 if you want to join.';
  addHistory(crash,false);render();
  autoTimer=setTimeout(()=>{if(phase==='crashed')startUnbetFlight();},1800);
@@ -87,7 +87,7 @@ function launchFlight(){
  started=performance.now();flightDrift={lift:Math.random()*150+55,sway:Math.random()*90+25,frequency:Math.random()*2+1.5};
  el('message').textContent='Multiplier rising — cash out your bet or add the other bet.';
  el('hint').textContent='The plane is flying. Cash out any active bet before the crash.';
- el('plane').style.transform='none';el('graphTrail').style.strokeDashoffset=700;
+ el('plane').style.transform='none';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDashoffset=700;
  render();timer=setInterval(tick,50);
 }
 function startCountdown(){
@@ -114,7 +114,7 @@ function tick(){
  if(next>=crash){finishCrash();return;}mult=Math.max(1,next);
  const progress=Math.min(1,(mult-1)/(crash-1));
  el('graphTrail').style.strokeDashoffset=700*(1-progress);
- const arena=el('plane').parentElement;const x=progress*(arena.clientWidth+el('plane').offsetWidth+100);const y=-(progress*(arena.clientHeight*.48+flightDrift.lift))+Math.sin(progress*Math.PI*flightDrift.frequency)*flightDrift.sway;const tilt=-8-progress*18+Math.sin(progress*Math.PI*flightDrift.frequency)*5;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';render();
+ const arena=el('plane').parentElement;const x=progress*(arena.clientWidth+el('plane').offsetWidth+100);const y=-(progress*(arena.clientHeight*.48+flightDrift.lift))+Math.sin(progress*Math.PI*flightDrift.frequency)*flightDrift.sway;const tilt=-8-progress*18+Math.sin(progress*Math.PI*flightDrift.frequency)*5;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';const graph=el('flightGraph');graph.style.transform='translate('+(-progress*arena.clientWidth*.72)+'px,'+(-progress*flightDrift.lift*.42)+'px) scale('+(1+progress*.28)+')';graph.style.transformOrigin='left bottom';render();
 }
 function start(index){
  const slot=index;
