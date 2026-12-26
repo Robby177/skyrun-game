@@ -72,11 +72,18 @@ function render(){
  });
 }
 function addHistory(value,won){history.unshift({value,won});history=history.slice(0,8);el('history').replaceChildren();history.forEach(item=>{const chip=document.createElement('span');chip.className='chip '+(item.won?'high':'low');chip.textContent=item.value.toFixed(2)+'×';el('history').appendChild(chip);});}
+function followPlaneWithGraph(point){
+ const svg=el('flightGraph'),plane=el('plane');
+ const sr=svg.getBoundingClientRect(),pr=plane.getBoundingClientRect();
+ const px=sr.left+point.x*(svg.clientWidth/600),py=sr.top+point.y*(svg.clientHeight/190);
+ const dx=pr.left+pr.width/2-px,dy=pr.top+pr.height/2-py;
+ svg.style.transformOrigin='0 0';svg.style.transform='translate('+dx+'px,'+dy+'px)';
+}
 function finishCrash(){
  if(phase!=='playing')return;clearInterval(timer);timer=null;phase='crashed';mult=crash;
  bets.forEach(b=>{if(b&&b.active)b.active=false;});
  el('message').textContent='The plane crashed. Any bet not cashed out has been lost.';
- el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='');el('crashHalo').style.opacity='.35';const arena=el('plane').parentElement;const planeX=Math.max(0,(arena.clientWidth-el('plane').offsetWidth)/2);el('plane').style.transform='translate('+planeX+'px,'+(-24+Math.sin(performance.now()/320)*8)+'px) rotate(-5deg)';el('flightGraph').style.transform='translate('+(-arena.clientWidth*.18)+','+(-flightDrift.lift*.18)+'px) scale(1.08)';
+ el('last').textContent='Flight crashed at '+crash.toFixed(2)+'×';el('graphTrail').style.strokeDashoffset=0;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='');el('crashHalo').style.opacity='.35';const endPoint=el('graphTrail').getPointAtLength(el('graphTrail').getTotalLength());followPlaneWithGraph(endPoint);
  el('hint').textContent='The next flight will start automatically. Choose Bet 1 or Bet 2 if you want to join.';
  addHistory(crash,false);render();
  autoTimer=setTimeout(()=>{if(phase==='crashed')startUnbetFlight();},1800);
@@ -114,7 +121,7 @@ function tick(){
  if(next>=crash){finishCrash();return;}mult=Math.max(1,next);
  const progress=Math.min(1,(mult-1)/(crash-1));
  const pathLength=el('graphTrail').getTotalLength();el('graphTrail').style.strokeDasharray=pathLength;el('graphTrail').style.strokeDashoffset=pathLength*(1-progress);const graphPoint=el('graphTrail').getPointAtLength(pathLength*progress);el('graphCursor').setAttribute('cx',graphPoint.x);el('graphCursor').setAttribute('cy',graphPoint.y);el('graphCursorHalo').setAttribute('cx',graphPoint.x);el('graphCursorHalo').setAttribute('cy',graphPoint.y);
- const arena=el('plane').parentElement;const x=Math.max(0,(arena.clientWidth-el('plane').offsetWidth)/2);const bob=Math.sin(elapsed*3.1)*15+Math.sin(elapsed*1.35)*7;const y=-18-progress*24+bob;const tilt=-3+Math.sin(elapsed*3.1)*6;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';const graph=el('flightGraph');graph.style.transform='translate('+(-progress*arena.clientWidth*.72)+'px,'+(-progress*flightDrift.lift*.42)+'px) scale('+(1+progress*.28)+')';graph.style.transformOrigin='left bottom';render();
+ const arena=el('plane').parentElement;const x=Math.max(0,(arena.clientWidth-el('plane').offsetWidth)/2);const bob=Math.sin(elapsed*3.1)*15+Math.sin(elapsed*1.35)*7;const y=-18-progress*24+bob;const tilt=-3+Math.sin(elapsed*3.1)*6;el('plane').style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg)';followPlaneWithGraph(graphPoint);render();
 }
 function start(index){
  const slot=index;
