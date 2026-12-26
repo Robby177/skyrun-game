@@ -65,7 +65,7 @@ function render(){
  el('status').textContent=phase==='countdown'?'Takeoff countdown':phase==='playing'?'Plane in flight':phase==='crashed'?'Flight ended':phase==='cashed'?'Flight complete':'Ready for takeoff';
  el('status').className='live-label '+(phase==='playing'?'active':'');
  bets.forEach((bet,i)=>{
-  el('bet'+(i+1)+'Status').textContent=!bet?'Not placed':bet.active?'Active · '+fmt(bet.stake):'Cashed · '+bet.mult.toFixed(2)+'×';
+  el('bet'+(i+1)+'Status').textContent=!bet?'Not placed':bet.active?'Active · '+fmt(bet.stake):bet.mult>0?'Cashed · '+bet.mult.toFixed(2)+'×':'Lost';
   el('cash'+(i+1)).disabled=(phase==='countdown'&&!!bet)||(phase==='playing'&&!!bet&&bet.active===false);
   el('cash'+(i+1)).className='action '+(phase==='playing'&&bet&&bet.active?'cash':'');
   el('cash'+(i+1)).textContent=phase==='countdown'?(bet?'BET PLACED':'ADD BET '+(i+1)):phase==='playing'&&bet&&!bet.active?'CASHED OUT':bet&&bet.active?'CASH OUT BET '+(i+1):phase==='playing'?'BET USED':'START BET '+(i+1);
@@ -97,7 +97,7 @@ function launchFlight(){
  started=performance.now();flightDrift={lift:Math.random()*150+55,sway:Math.random()*90+25,frequency:Math.random()*2+1.5};
  el('message').textContent='Multiplier rising — cash out your bet or add the other bet.';
  el('hint').textContent='The plane is flying. Cash out any active bet before the crash.';
- const launchArena=el('plane').parentElement;el('plane').style.transform='translate('+Math.max(0,(launchArena.clientWidth-el('plane').offsetWidth)/2-launchArena.clientWidth*.09)+'px,0px)';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDashoffset=700;['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='none');el('graphCursor').setAttribute('cx','8');el('graphCursor').setAttribute('cy','170');el('graphCursorHalo').setAttribute('cx','8');el('graphCursorHalo').setAttribute('cy','170');el('crashLabel').textContent='CRASH POINT';
+ const launchArena=el('plane').parentElement;el('plane').style.transform='translate('+Math.max(0,(launchArena.clientWidth-el('plane').offsetWidth)/2-launchArena.clientWidth*.09)+'px,0px)';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDasharray=el('graphTrail').getTotalLength();el('graphTrail').style.strokeDashoffset=el('graphTrail').getTotalLength();['crashHalo','crashMarker','crashStem','crashLabel'].forEach(id=>el(id).style.display='none');el('graphCursor').setAttribute('cx','8');el('graphCursor').setAttribute('cy','170');el('graphCursorHalo').setAttribute('cx','8');el('graphCursorHalo').setAttribute('cy','170');el('crashLabel').textContent='CRASH POINT';
  render();timer=setInterval(tick,50);
 }
 function startCountdown(){
@@ -106,7 +106,7 @@ function startCountdown(){
  phase='countdown';countdown=5;mult=1;
  el('message').textContent='Takeoff in 5 seconds — place your bets now.';
  el('hint').textContent='Bet 1 and Bet 2 are optional. You have 5 seconds to join before takeoff.';
- el('plane').style.transform='none';el('graphTrail').style.strokeDashoffset=700;
+ el('plane').style.transform='none';el('flightGraph').style.transform='none';el('graphTrail').style.strokeDasharray='700';el('graphTrail').style.strokeDashoffset=700;
  render();
  countdownTimer=setInterval(()=>{
   if(phase!=='countdown'){clearInterval(countdownTimer);countdownTimer=null;return;}
